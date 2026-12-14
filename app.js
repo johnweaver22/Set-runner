@@ -62,21 +62,54 @@
         '<div class="sr-sequence'+(valid||untouched?'':' sr-error')+'">'+(untouched?'Enter reps, distance and turnaround.':valid?esc(seq):'Enter valid reps, distance and positive turnarounds (m:ss).')+'</div>'+
         '<label class="sr-field sr-instruction-field"><span>Block instruction · optional</span><input data-field="instruction" maxlength="140" value="'+esc(block.instruction)+'" placeholder="Leave blank for no instruction"></label></section>';
       }
-      function displayLane(number,variant,block,rounds,blocks,gap,ready) {
-        const key=variant+'-'+number;
-        if(!block)return '<section class="sr-lane" data-key="'+key+'" data-lane-number="'+number+'"><div class="sr-lane-top"><span class="sr-lane-name">LANE '+number+'</span><span class="sr-status">Set needed</span></div><div class="sr-empty-state"><p>Build a set for lane '+number+', then choose Ready to start.</p><button type="button" class="sr-button sr-primary" data-build-lane="'+(number-1)+'">Build lane '+number+' set</button></div></section>';
-        const countdown=number===1?5:18;
-        const count=block.apply==='round'?rounds:Number(block.reps);
-        const step=block.type==='Fixed'?0:Number(block.step)*(block.type==='Descending'?-1:1);
-        const interval=parse(block.time)-(block.anchor==='Final'?step*(count-1):0);
-        const turnLabel='Turnaround '+fmt(interval)+(step?' · '+(step>0?'+':'−')+Math.abs(step)+' sec / '+block.apply:'');
-        return '<section class="sr-lane" data-key="'+key+'" data-lane-number="'+number+'" data-gap="'+gap+'" data-interval="'+interval+'" data-reps="'+block.reps+'"><div class="sr-lane-top"><span class="sr-lane-name">LANE '+number+'</span><span class="sr-status">'+(ready?'Ready':'Running')+'</span></div><div class="sr-board"><aside class="sr-swimmers" aria-label="Five swimmer clocks"><div class="sr-swim-caption">SWIMMER CLOCKS<br>'+gap+' SEC APART</div>'+Array.from({length:5},(_,i)=>'<div class="sr-swimmer'+(i===0?' sr-leading':'')+'"><span class="sr-swimmer-label">'+(i===0?'1 · Lead':'Position '+(i+1))+'</span><span class="sr-swimmer-time">'+fmt((ready?5:countdown)+i*gap)+'</span></div>').join('')+'</aside><div class="sr-master"><div class="sr-meta"><span>ROUND 1 / '+rounds+'</span><span>BLOCK 1 / '+blocks+'</span></div><div class="sr-work">'+esc(work(block))+'</div><div class="sr-turn">'+esc(turnLabel)+'</div><div class="sr-clock-area'+(!ready&&number===1?' sr-warning':'')+'"><div class="sr-clock-label">'+(ready?'READY TO START':'NEXT REP IN')+'</div><div class="sr-clock">'+(ready?'0:05':fmt(countdown))+'</div><div class="sr-cue">'+(ready?'FIVE-SECOND COUNTDOWN ON GO':number===1?'BLEEP + MASTER FLASH':'LEAD SWIMMER')+'</div></div><p class="sr-instruction">'+esc(block.instruction)+'</p></div></div><div class="sr-lane-foot"><span class="sr-next">'+(ready?'Rep 1 of '+block.reps:'Current rep 2 / '+block.reps+' · next 3')+'</span><div class="sr-actions"><button type="button" class="sr-button sr-primary cursor-interaction" data-pause data-state="'+(ready?'ready':'running')+'">'+(ready?'Start':'Pause')+'</button><button type="button" class="sr-button cursor-interaction" data-stop>Stop</button></div></div><div class="sr-confirm" hidden><p>Stop lane '+number+' and return to ready?</p><div class="sr-actions"><button type="button" class="sr-button cursor-interaction" data-cancel>Keep running</button><button type="button" class="sr-button sr-danger cursor-interaction" data-confirm>Stop lane '+number+'</button></div></div></section>';
-      }
+  function displayLane(number, plan){
+    if(!plan.reps.length)return `<section class="sr-lane" data-lane-number="${number}">
+      <div class="sr-lane-top"><span class="sr-lane-name">LANE ${number}</span><span class="sr-status">Set needed</span></div>
+      <div class="sr-empty-state"><p>Build a set for lane ${number}, then choose Ready to start.</p><button type="button" class="sr-button sr-primary" data-build-lane="${number-1}">Build lane ${number} set</button></div>
+    </section>`;
+    return `<section class="sr-lane" data-lane-number="${number}">
+      <div class="sr-lane-top"><span class="sr-lane-name">LANE ${number}</span><span class="sr-status">Ready</span></div>
+      <div class="sr-board">
+        <aside class="sr-swimmers" aria-label="Five swimmer clocks">
+          <div class="sr-swim-caption">SWIMMER CLOCKS<br>${plan.gap} SEC APART</div>
+          ${Array.from({length:5},(_,i)=>`<div class="sr-swimmer${i===0?' sr-leading':''}">
+            <span class="sr-swimmer-label">${i===0?'1 · Lead':'Position '+(i+1)}</span><span class="sr-swimmer-time"></span>
+          </div>`).join('')}
+        </aside>
+        <div class="sr-master">
+          <div class="sr-work-header">
+            <div class="sr-progress"><div class="sr-rep"></div><div class="sr-next"></div></div>
+            <div class="sr-work-details"><div class="sr-work"></div><div class="sr-turn"></div>
+              <div class="sr-meta"><span></span><span></span></div></div>
+          </div>
+          <div class="sr-timing">
+            <div class="sr-clock-area"><div class="sr-clock-label"></div><div class="sr-clock"></div><div class="sr-cue"></div></div>
+            <aside class="sr-upcoming" aria-label="Up next">
+              <div class="sr-upcoming-label">Up next</div><div class="sr-upcoming-work"></div>
+              <div class="sr-start-label"></div><div class="sr-start-clock"></div>
+              <div class="sr-following" hidden><div class="sr-following-label"></div><div class="sr-following-work"></div></div>
+            </aside>
+          </div>
+          <div class="sr-notes" hidden><div class="sr-notes-label">Set notes</div><p class="sr-instruction"></p></div>
+        </div>
+      </div>
+      <div class="sr-lane-foot"><div class="sr-actions">
+        <button type="button" class="sr-button sr-primary cursor-interaction" data-pause>Start</button>
+        <button type="button" class="sr-button sr-danger cursor-interaction" data-stop>Stop</button>
+      </div></div>
+      <div class="sr-confirm" hidden><p>Stop lane ${number} and return to ready?</p><div class="sr-actions">
+        <button type="button" class="sr-button cursor-interaction" data-cancel>Keep running</button>
+        <button type="button" class="sr-button sr-danger cursor-interaction" data-confirm>Stop lane ${number}</button>
+      </div></div>
+    </section>`;
+  }
   function update(){
     const now=performance.now()/1000;let cue=false,go=false;
     runtime.forEach((runner,index)=>{
       if(!runner.plan.reps.length)return;
       const t=runner.tick(now),p=runner.plan,pos=E.position(p,t),current=pos.current||p.reps[0],next=pos.next;
+      const workRep=pos.resting?next:current;
+      const following=p.reps.find(rep=>rep.round>workRep.round||(rep.round===workRep.round&&rep.block>workRep.block));
       const ready=runner.status==='ready',paused=runner.status==='paused',resuming=runner.status==='resuming',active=runner.status==='running',resumeLeft=runner.resumeUntil-now;
       if(active||resuming){
         const candidates=resuming?Array.from({length:5},(_,i)=>({at:runner.resumeUntil-5+i,id:'resume-'+runner.resumeUntil+'-'+i,go:false,time:now})):
@@ -84,20 +117,39 @@
         for(const c of candidates){const key=index+'-'+runner.anchor+'-'+c.id;if(c.time>=c.at&&c.time-c.at<.25&&!played.has(key)){played.set(key,true);cue=true;go=go||c.go;}}
       }
       root.querySelectorAll('.sr-lane[data-lane-number="'+(index+1)+'"]').forEach(lane=>{
-        const set=(selector,value)=>lane.querySelector(selector).textContent=value,workRep=pos.resting?next:current;
+        const set=(selector,value)=>{
+          const element=lane.querySelector(selector);
+          if(element.textContent!==value)element.textContent=value;
+        };
         set('.sr-status',ready?'Ready':paused?'Paused':resuming?'Resuming':runner.status==='complete'?'Complete':pos.done?'Last swimmers finishing':pos.resting?'Round rest':'Running');
         lane.querySelector('[data-pause]').textContent=ready?'Start':paused?'Resume':runner.status==='complete'?'Run again':'Pause';
-        set('.sr-meta span:first-child','ROUND '+((workRep?.round??current.round)+1)+' / '+p.rounds);
-        set('.sr-meta span:last-child','BLOCK '+((workRep?.block??current.block)+1)+' / '+(workRep?.blocks??current.blocks));
-        set('.sr-work',work(workRep||current));set('.sr-turn','Turnaround '+fmt((workRep||current).interval));set('.sr-instruction',(workRep||current).instruction);
+        set('.sr-meta span:first-child','ROUND '+(workRep.round+1)+' / '+p.rounds);
+        set('.sr-meta span:last-child','BLOCK '+(workRep.block+1)+' / '+workRep.blocks);
+        set('.sr-work',work(workRep));
+        set('.sr-turn','Turnaround '+fmt(workRep.interval));
+        const instruction=String(workRep.instruction).trim();
+        lane.querySelector('.sr-notes').hidden=!instruction;
+        set('.sr-instruction',instruction);
+        set('.sr-rep','Rep '+(workRep.rep+1)+' of '+workRep.reps);
         const waiting=!pos.current,remaining=ready?5:resuming?resumeLeft:pos.remaining,recent=active&&p.reps.some(r=>t>=r.start&&t-r.start<.35);
-        const clock=lane.querySelector('.sr-clock');clock.classList.remove('sr-words');
-        clock.textContent=ready?'0:05':resuming?fmt(Math.ceil(resumeLeft)):waiting?fmt(Math.ceil(pos.remaining)):pos.resting?fmt(Math.ceil(pos.restRemaining)):elapsedTime(pos.elapsed);
+        const nextRound=next&&next.round!==current.round;
+        const nextBlock=next&&next.block!==current.block;
+        const nextRep=next?'Rep '+(next.rep+1):'';
+        set('.sr-next',ready?'Ready to start':waiting?'First rep next':nextRound?'Next round '+(next.round+1):nextBlock?'Next block '+(next.block+1):next?'Next rep '+(next.rep+1):pos.done?'Lead finished':'Final rep');
+        set('.sr-clock',ready?'0:05':resuming?fmt(Math.ceil(resumeLeft)):waiting?fmt(Math.ceil(pos.remaining)):pos.resting?fmt(Math.ceil(pos.restRemaining)):elapsedTime(pos.elapsed));
         set('.sr-clock-label',paused?'PAUSED':ready?'READY TO START':resuming?'RESUMING IN':waiting?'FIRST START IN':pos.resting?'NEXT ROUND IN':pos.done?'FINAL REP ELAPSED':'REP ELAPSED');
         const warn=(resuming&&resumeLeft<=5)||(active&&next&&pos.remaining<=5);
         lane.querySelector('.sr-clock-area').classList.toggle('sr-warning',Boolean(recent||(warn&&remaining%1>.45)));
-        set('.sr-cue',paused?'ALL FIVE CLOCKS FROZEN':ready?'FIVE-SECOND COUNTDOWN ON START':resuming?'FIVE-SECOND WARNING':pos.resting?'ROUND STARTS AUTOMATICALLY':recent?'GO':pos.done?'FINAL TURNAROUND COMPLETE':next?'NEXT START IN '+fmt(Math.ceil(pos.remaining))+(warn?' · BLEEP + FLASH':''):'FINAL REP · COUNTING UP');
-        set('.sr-next',ready?'Rep 1 of '+current.reps:pos.resting?'Next: round '+(next.round+1):'Rep '+(current.rep+1)+' / '+current.reps+(next?' · next '+(next.round!==current.round?'round '+(next.round+1):next.block!==current.block?'block '+(next.block+1):'rep '+(next.rep+1)):' · final rep'));
+        set('.sr-cue',paused?'ALL FIVE CLOCKS FROZEN':ready?'FIVE-SECOND COUNTDOWN ON START':resuming?'FIVE-SECOND WARNING':pos.resting?'ROUND STARTS AUTOMATICALLY':recent?'GO':pos.done?'FINAL TURNAROUND COMPLETE':warn?'BLEEP + FLASH':next?'':'FINAL REP · COUNTING UP');
+        set('.sr-upcoming-work',next?nextRep+' · '+next.distance+' '+next.stroke:'End of set');
+        set('.sr-start-label',ready?'START COUNTDOWN':resuming?'RESUMING IN':next?'NEXT START IN':pos.done?'':'FINAL TURNAROUND');
+        set('.sr-start-clock',!next&&pos.done&&!resuming?'':fmt(Math.ceil(remaining)));
+        const previewBlock=following&&(next?.round!==following.round||next?.block!==following.block);
+        lane.querySelector('.sr-following').hidden=!previewBlock;
+        if(previewBlock){
+          set('.sr-following-label',following.round===workRep.round?'AFTER THIS BLOCK':'NEXT ROUND');
+          set('.sr-following-work',work(following)+' @ '+fmt(following.interval));
+        }
         lane.querySelectorAll('.sr-swimmer').forEach((tile,i)=>{
           const swimmer=E.position(p,t,i),flash=active&&p.reps.some(r=>t>=r.start+i*p.gap&&t-r.start-i*p.gap<.35);
           tile.classList.toggle('sr-start-flash',flash);
@@ -135,8 +187,10 @@
     else {editor(index).outerHTML=laneEditor(index);renderLibrary(index);}
   }
   function renderRuns(){
-    const cards=(variant,count)=>runtime.slice(0,count).map((runner,index)=>{const c=runner.config;return displayLane(index+1,variant,runner.plan.reps.length?c.roundData[0].blocks[0]:null,c.rounds,c.roundData[0].blocks.length,c.gap,true);}).join('');
-    root.querySelector('[data-run=single]').innerHTML=cards('single',1);root.querySelector('[data-run=dual]').innerHTML=cards('dual',2);update();
+    const cards=count=>runtime.slice(0,count).map((runner,index)=>displayLane(index+1,runner.plan)).join('');
+    root.querySelector('[data-run=single]').innerHTML=cards(1);
+    root.querySelector('[data-run=dual]').innerHTML=cards(2);
+    update();
   }
   function checkpoint(){
     if(!runtime.length)return;

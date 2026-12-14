@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101413"><meta name="set-runner-app" content="1"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="rl-pace-clock-32.png"><link rel="apple-touch-icon" sizes="180x180" href="rl-pace-clock-180.png"><title>Swim Set Runner</title><style>
-:root{color-scheme:dark}body{margin:0;background:#101413;color:#f4f8f5;font-family:system-ui}#sr-review{width:100%}.nav{display:flex;gap:8px;padding:10px 14px;margin:0!important;align-items:center;flex-wrap:wrap}.nav-link,.toolbar button{font:inherit;background:#191f1d;color:#f4f8f5;border:1px solid #35443b;padding:10px 14px;border-radius:7px;cursor:pointer}.nav-link.active{background:#c9f68c;color:#15210e}.toolbar{display:flex;gap:8px;padding:8px 14px;justify-content:flex-end;font-size:13px}.note{margin:4px 14px 12px;color:#abb9b0;font-size:12px}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #c9f68c;outline-offset:2px}#sr-review .sr-product{border-radius:0}#sr-review .sr-top{padding-right:22px}#sr-review .sr-screen{height:768px}#sr-review .sr-screen .sr-master{overflow:hidden}:fullscreen .toolbar,:fullscreen .nav,:fullscreen .note{display:none}
+:root{color-scheme:dark}body{margin:0;background:#101413;color:#f4f8f5;font-family:system-ui}#sr-review{width:100%}.nav{display:flex;gap:8px;padding:10px 14px;margin:0!important;align-items:center;flex-wrap:wrap}.nav-link,.toolbar button{font:inherit;background:#191f1d;color:#f4f8f5;border:1px solid #35443b;padding:10px 14px;border-radius:7px;cursor:pointer}.nav-link.active{background:#c9f68c;color:#15210e}.toolbar{display:flex;gap:8px;padding:8px 14px;justify-content:flex-end;font-size:13px}.note{margin:4px 14px 12px;color:#abb9b0;font-size:12px}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #c9f68c;outline-offset:2px}#sr-review .sr-product{border-radius:0}#sr-review .sr-top{padding-right:22px}#sr-review .sr-screen{height:768px}:fullscreen .toolbar,:fullscreen .nav,:fullscreen .note{display:none}
 .toolbar{align-items:center;flex-wrap:wrap}.offline-badge{margin-right:auto;color:#c9f68c;font-size:12px}.recovery-notice{padding:10px 14px;background:#293721;color:#f4f8f5;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:10px}.recovery-notice[hidden]{display:none}.recovery-notice button{background:transparent;color:inherit;border:1px solid #60754f;border-radius:6px;padding:6px 10px;min-height:36px}.sr-library{display:flex;gap:10px;align-items:end;flex-wrap:wrap;padding:16px 0 22px;border-bottom:1px solid var(--sr-rule);margin-bottom:20px}.sr-library select{min-width:200px}.sr-library-help{font-size:12px;color:var(--sr-muted);margin:0 0 16px}.sr-button:disabled{opacity:.45;cursor:default}:fullscreen .recovery-notice{display:none}
 </style></head><body><div class="toolbar"><span class="offline-badge" id="offline-status" role="status">Preparing offline…</span><button id="full-screen">Full screen</button></div><div class="recovery-notice" id="recovery-notice" role="status" hidden><span id="recovery-text"></span><button type="button" id="dismiss-notice">Dismiss</button></div><script src="engine.js?v=7"></script><script src="storage.js?v=4"></script><div id="sr-review">
   <style>
@@ -28,20 +28,31 @@
     #sr-review .sr-swimmer.sr-leading {background:var(--sr-tint);}
     #sr-review .sr-swimmer.sr-start-flash {background:var(--sr-warn);color:var(--sr-on-warn);}
     #sr-review .sr-swimmer.sr-start-flash .sr-swimmer-label {color:var(--sr-on-warn);}
-    #sr-review .sr-master {display:flex;flex-direction:column;min-width:0;padding:23px 26px 18px;background:var(--sr-panel);}
-    #sr-review .sr-meta {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--sr-muted);}
-    #sr-review .sr-work {font-size:clamp(23px,4.6cqw,43px);line-height:1.15;letter-spacing:-.035em;font-weight:500;margin:13px 0 3px;}
-    #sr-review .sr-turn {font-size:clamp(13px,2.2cqw,18px);color:var(--sr-muted);}
-    #sr-review .sr-clock-area {margin:20px 0 18px;padding:16px 8px 13px;text-align:center;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-height:195px;background:var(--sr-bg);}
+    #sr-review .sr-master {display:flex;flex-direction:column;min-width:0;padding:23px 26px 18px;background:var(--sr-panel);overflow-y:auto;}
+    #sr-review .sr-work-header {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:12px;}
+    #sr-review .sr-rep {font-size:clamp(28px,5.2cqw,54px);line-height:1.1;font-weight:700;letter-spacing:-.035em;font-variant-numeric:tabular-nums;}
+    #sr-review .sr-next {margin-top:8px;color:var(--sr-accent);font-size:clamp(16px,2.9cqw,30px);font-weight:600;line-height:1.15;}
+    #sr-review .sr-work-details {text-align:right;overflow-wrap:anywhere;}
+    #sr-review .sr-meta {display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12px;color:var(--sr-muted);}
+    #sr-review .sr-work {font-size:clamp(20px,3.4cqw,36px);line-height:1.15;letter-spacing:-.035em;font-weight:600;}
+    #sr-review .sr-turn {margin-top:5px;font-size:clamp(13px,2cqw,20px);color:var(--sr-muted);}
+    #sr-review .sr-timing {display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:14px;margin:15px 0;flex:1;min-height:150px;}
+    #sr-review .sr-clock-area {padding:12px 8px;text-align:center;border:1px solid var(--sr-rule);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--sr-bg);container-type:inline-size;}
     #sr-review .sr-clock-area.sr-warning {background:var(--sr-warn);color:var(--sr-on-warn);}
-    #sr-review .sr-clock-label {font-size:12px;letter-spacing:.12em;font-weight:500;}
-    #sr-review .sr-clock {font-size:clamp(70px,18cqw,176px);line-height:.98;letter-spacing:-.065em;font-variant-numeric:tabular-nums;font-weight:500;padding-right:.065em;white-space:nowrap;}
-    #sr-review .sr-clock.sr-words {font-size:clamp(30px,9cqw,82px);letter-spacing:-.035em;white-space:normal;line-height:1.1;}
-    #sr-review .sr-cue {font-size:11px;letter-spacing:.08em;margin-top:12px;min-height:16px;}
-    #sr-review .sr-instruction {font-size:clamp(24px,4.7cqw,45px);line-height:1.16;font-weight:500;letter-spacing:-.025em;margin:0 0 10px;overflow-wrap:anywhere;}
-    #sr-review .sr-instruction:empty {display:none;}
-    #sr-review .sr-lane-foot {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--sr-rule);padding:15px 20px;}
-    #sr-review .sr-next {color:var(--sr-muted);font-size:12px;}
+    #sr-review .sr-clock-label {font-size:clamp(11px,3.3cqw,16px);letter-spacing:.08em;font-weight:600;}
+    #sr-review .sr-clock {font-size:clamp(22px,25cqw,136px);line-height:1.08;letter-spacing:-.065em;font-variant-numeric:tabular-nums;font-weight:500;padding-right:.065em;white-space:nowrap;}
+    #sr-review .sr-cue {font-size:clamp(9px,2.6cqw,12px);letter-spacing:.05em;margin-top:8px;min-height:16px;}
+    #sr-review .sr-upcoming {padding:clamp(8px,1.6cqw,20px);border:1px solid var(--sr-rule);border-radius:12px;background:var(--sr-tint);overflow-wrap:anywhere;}
+    #sr-review .sr-upcoming-label,#sr-review .sr-notes-label,#sr-review .sr-start-label,#sr-review .sr-following-label {font-size:clamp(10px,1.5cqw,14px);font-weight:700;text-transform:uppercase;color:var(--sr-muted);}
+    #sr-review .sr-upcoming-label {color:var(--sr-accent);}
+    #sr-review .sr-upcoming-work {font-size:clamp(14px,2.6cqw,28px);font-weight:700;line-height:1.15;margin:5px 0 12px;}
+    #sr-review .sr-start-label:empty,.sr-start-clock:empty {display:none;}
+    #sr-review .sr-start-clock {font-size:clamp(25px,5.35cqw,56px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:var(--sr-accent);}
+    #sr-review .sr-following {border-top:1px solid var(--sr-rule);margin-top:10px;padding-top:8px;}
+    #sr-review .sr-following-work {font-size:clamp(12px,2cqw,21px);font-weight:600;}
+    #sr-review .sr-notes {padding:12px clamp(10px,2.1cqw,22px);background:var(--sr-bg);border:1px solid var(--sr-rule);border-radius:12px;}
+    #sr-review .sr-instruction {font-size:clamp(24px,4.7cqw,48px);line-height:1.14;font-weight:700;letter-spacing:-.025em;margin:5px 0 0;overflow-wrap:anywhere;}
+    #sr-review .sr-lane-foot {display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;border-top:1px solid var(--sr-rule);padding:15px 20px;}
     #sr-review .sr-actions {display:flex;gap:8px;flex-wrap:wrap;}
     #sr-review .sr-button {font:inherit;font-size:14px;font-weight:500;min-height:42px;padding:9px 16px;border:1px solid var(--sr-rule);border-radius:9px;background:var(--sr-panel);color:var(--sr-ink);display:inline-flex;align-items:center;justify-content:center;gap:7px;}
     #sr-review .sr-button.sr-primary {background:var(--sr-accent);color:var(--sr-on-accent);border-color:var(--sr-accent);}
@@ -51,11 +62,10 @@
     #sr-review .sr-dual .sr-swimmers {padding:16px 6px;gap:7px;}
     #sr-review .sr-dual .sr-swimmer {padding:9px 7px;}
     #sr-review .sr-dual .sr-master {padding:22px 14px 17px;}
-    #sr-review .sr-dual .sr-clock-area {margin:22px 0;min-height:150px;}
-    #sr-review .sr-dual .sr-instruction {font-size:clamp(24px,6.8cqw,34px);}
-    #sr-review .sr-dual .sr-clock {font-size:clamp(64px,20cqw,100px);}
-    #sr-review .sr-dual .sr-clock.sr-words {font-size:clamp(28px,8cqw,48px);}
-    #sr-review .sr-dual .sr-work {font-size:clamp(23px,6.2cqw,32px);}
+    #sr-review .sr-dual .sr-work {font-size:clamp(18px,4.5cqw,30px);}
+    #sr-review .sr-dual .sr-timing {gap:8px;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);}
+    #sr-review .sr-dual .sr-upcoming-work {margin-bottom:8px;}
+    #sr-review .sr-dual .sr-instruction {font-size:clamp(24px,7cqw,36px);}
     #sr-review .sr-dual .sr-lane-foot {padding:15px 12px;}
     #sr-review .sr-confirm {padding:16px 20px;background:var(--sr-tint);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
     #sr-review .sr-confirm p {margin:0;font-size:14px;}
@@ -129,14 +139,13 @@
 #sr-review.sr-portrait .sr-swimmer{padding:10px 4px;min-height:66px}
 #sr-review.sr-portrait .sr-swimmer-time{font-size:clamp(18px,5vw,30px)}
 #sr-review.sr-portrait .sr-swimmer-label{font-size:10px;white-space:nowrap}
-#sr-review.sr-portrait .sr-clock,#sr-review.sr-portrait .sr-dual .sr-clock{font-size:clamp(84px,26vw,172px)}
-#sr-review.sr-portrait .sr-clock.sr-words{font-size:clamp(40px,15vw,80px)}
-#sr-review.sr-portrait .sr-clock-area,#sr-review.sr-portrait .sr-dual .sr-clock-area{min-height:170px;margin:15px 0}
 #sr-review.sr-portrait .sr-work,#sr-review.sr-portrait .sr-dual .sr-work{font-size:clamp(26px,7vw,40px)}
-#sr-review.sr-portrait .sr-instruction,#sr-review.sr-portrait .sr-dual .sr-instruction{font-size:clamp(22px,6vw,34px);margin-bottom:0}
 #sr-review.sr-portrait .sr-top{padding:14px;min-height:54px}
 #sr-review.sr-portrait .sr-top-note{font-size:11px}
 #sr-review.sr-portrait .sr-lane-foot{padding:12px;gap:10px}
+#sr-review.sr-portrait .sr-timing,#sr-review.sr-portrait .sr-dual .sr-timing{gap:8px;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}
+#sr-review.sr-portrait .sr-meta{font-size:10px}
+#sr-review.sr-portrait .sr-instruction,#sr-review.sr-portrait .sr-dual .sr-instruction{font-size:clamp(24px,7cqw,38px)}
 
 #sr-review #sr-clock-nav{padding:10px 14px}
 #sr-review #sr-clock-nav .sr-button{background:#191f1d;color:#f4f8f5;border:1px solid #35443b}
@@ -153,7 +162,6 @@
 :fullscreen #sr-clock-nav{display:none}
 @media(max-width:450px){#sr-review .sr-editor-head{padding:18px 12px 0}#sr-review .sr-ready-footer{padding:16px 12px}#sr-review .sr-ready-footer>.sr-button{width:100%}}
 
-#sr-review .sr-lane-foot .sr-next{flex:1 1 100%}
 #sr-review .sr-lane-foot .sr-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:1 1 100%;gap:calc(10px / var(--sr-ui-scale,1))}
 #sr-review .sr-lane-foot .sr-actions .sr-button{min-height:calc(64px / var(--sr-ui-scale,1));font-size:calc(22px / var(--sr-ui-scale,1));font-weight:600;padding:12px 10px}
 #sr-review .sr-confirm .sr-button{min-height:calc(56px / var(--sr-ui-scale,1));font-size:calc(18px / var(--sr-ui-scale,1))}
@@ -178,6 +186,6 @@
       <footer class="sr-ready-footer"><button type="button" class="sr-button sr-primary" id="sr-ready">Ready to start →</button><p id="sr-global-error" role="alert" hidden></p></footer>
     </div>
   </section>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </div>
 <script src="offline.js"></script></body></html>
